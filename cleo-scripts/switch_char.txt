@@ -51,6 +51,13 @@ then
     jump @load_custom_model
 end
 
+if
+    0ADC: test_cheat "hawk"
+then
+    2@ = 5
+    jump @load_custom_model
+end
+
 jump @switch_model
 
 
@@ -115,6 +122,13 @@ jump @switch_model
         2@ == 4
     then
         023C: load_special_actor 'SERA' as 1
+        jump @switch_to_model
+    end
+
+    if
+        2@ == 5
+    then
+        023C: load_special_actor 'KATEBMF' as 1
         jump @switch_to_model
     end
 
