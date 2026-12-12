@@ -1,0 +1,18 @@
+{$CLEO .cs}
+
+thread 'vehicle-repair'
+
+:vehicle_repair
+
+wait 500
+
+if and
+    Player.Defined($PLAYER_CHAR)
+    Actor.Driving($PLAYER_ACTOR)
+else_jump @vehicle_repair
+
+03C0: 0@ = actor $PLAYER_ACTOR car
+0A30: repair_car 0@
+01C3: remove_references_to_car 0@
+
+jump @vehicle_repair
