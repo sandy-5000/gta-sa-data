@@ -150,6 +150,7 @@ thread 'fly-v2'
         8@ = 3.0
         9@ = 40.0
         0ACA: show_text_box 'SPEED: 50'
+        jump @block_until_key_up
     end
 
     if
@@ -159,6 +160,7 @@ thread 'fly-v2'
         8@ = 4.0
         9@ = 45.0
         0ACA: show_text_box 'SPEED: 100'
+        jump @block_until_key_up
     end
 
     if
@@ -168,6 +170,7 @@ thread 'fly-v2'
         8@ = 5.0
         9@ = 50.0
         0ACA: show_text_box 'SPEED: 150'
+        jump @block_until_key_up
     end
 
     if
@@ -209,8 +212,11 @@ thread 'fly-v2'
         8@ = 5.0
         9@ = 30.0
         0ACA: show_text_box 'SPEED: 10'
+        jump @block_until_key_up
     end
 
+
+    :calculations
 
     10@ = 90.0
     005B: 10@ += 7@
@@ -232,3 +238,26 @@ thread 'fly-v2'
     6@ = 0.0
 
     jump @loop
+
+
+
+
+
+
+
+
+
+:block_until_key_up
+
+    wait 100
+
+    if or
+        0AB0:   key_pressed 32 // Space
+        0AB0:   key_pressed 49 // num row 1
+        0AB0:   key_pressed 50 // num row 2
+        0AB0:   key_pressed 51 // num row 3
+    then
+        jump @block_until_key_up
+    end
+
+    jump @calculations
