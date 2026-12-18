@@ -8,7 +8,7 @@ thread 'fly-v1'
     Actor.SetImmunities($PLAYER_ACTOR, 1, 1, 1, 1, 1)
 
     if and
-        0AB0:   key_pressed 67 // C
+        0AB0:   key_pressed 88 // X
         0AB0:   key_pressed 32 // Space
     else_jump @fly
 
@@ -50,6 +50,8 @@ thread 'fly-v1'
     14@ = 0.0                       // Y roll
     15@ = 0.0                       // Z yam
     16@ = 0.0                       // X pitch (proxy for 5@)
+
+    17@ = 0.0                       // Distance from Ground
 
     $FLY_VERSION = 1
 
@@ -266,6 +268,20 @@ thread 'fly-v1'
     0ACA: show_text_box 'FLY DEACTIVATED'
     04ED: load_animation "FLY"
     0812: AS_actor $PLAYER_ACTOR perform_animation "FLY_SKYDIVE" IFP "FLY" framedelta 1.0 loopA 1 lockX 0 lockY 0 lockF 1 time -1
+    0687: clear_actor $PLAYER_ACTOR task
+
+    :wait_for_ground
+
+    wait 100
+
+    0819: 17@ = actor $PLAYER_ACTOR distance_from_ground
+    if and
+        17@ > 1.25
+        84AD: not actor $PLAYER_ACTOR in_water
+    then
+        jump @wait_for_ground
+    end
+
     0687: clear_actor $PLAYER_ACTOR task
 
     jump @fly
