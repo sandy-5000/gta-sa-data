@@ -1,0 +1,94 @@
+{$CLEO .cs}
+
+thread 'skin-changer'
+
+var
+    0@ : int
+    1@ : int
+    10@ : array 21 of int
+end
+
+0@ = 0    // Index
+1@ = 0    // Model Id
+
+10@ = 0
+11@ = 40
+12@ = 41
+13@ = 55
+14@ = 56
+15@ = 85
+16@ = 87
+17@ = 131
+18@ = 151
+19@ = 172
+20@ = 178
+21@ = 190
+22@ = 191
+23@ = 192
+24@ = 193
+25@ = 194
+26@ = 226
+27@ = 238
+28@ = 246
+29@ = 256
+30@ = 257
+
+
+:skin_changer
+
+wait 200
+
+if and
+    0AB0:   key_pressed 9  // Tab
+    0AB0:   key_pressed 80 // P
+then
+    000A: 0@ += 1
+
+    if
+        0@ > 20
+    then
+        0@ = 0
+    end
+
+    jump @load_model
+end
+
+if and
+    0AB0:   key_pressed 9  // Tab
+    0AB0:   key_pressed 79 // O
+then
+    000E: 0@ -= 1
+
+    if
+        0@ < 0
+    then
+        0@ = 20
+    end
+
+    jump @load_model
+end
+
+
+jump @skin_changer
+
+
+
+
+
+
+
+
+
+:load_model
+    1@ = 10@(0@, 21i)
+
+    Model.Load(1@)
+    038B: load_requested_models
+
+    if
+        Model.Available(1@)
+    then
+        09C7: change_player $PLAYER_CHAR model_to 1@
+    end
+
+    jump @skin_changer
