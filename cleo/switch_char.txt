@@ -17,6 +17,13 @@ then
 end
 
 if
+    0ADC: test_cheat "karty"
+then
+    1@ = 264
+    jump @load_model
+end
+
+if
     0ADC: test_cheat "kat"
 then
     1@ = 298
