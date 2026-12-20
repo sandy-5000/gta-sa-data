@@ -8,7 +8,7 @@ thread 'fly-v1'
     Actor.SetImmunities($PLAYER_ACTOR, 1, 1, 1, 1, 1)
 
     if and
-        0AB0:   key_pressed 88 // X
+        0AB0:   key_pressed 82 // R
         0AB0:   key_pressed 32 // Space
     else_jump @fly
 
