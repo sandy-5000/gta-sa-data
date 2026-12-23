@@ -1,6 +1,6 @@
 {$CLEO .cs}
 
-thread 'skin-changer'
+thread 'skin-peds'
 
 var
     0@ : int
@@ -34,7 +34,7 @@ end
 30@ = 257
 
 
-:skin_changer
+:skin_peds
 
 wait 200
 
@@ -69,7 +69,7 @@ then
 end
 
 
-jump @skin_changer
+jump @skin_peds
 
 
 
@@ -91,4 +91,4 @@ jump @skin_changer
         09C7: change_player $PLAYER_CHAR model_to 1@
     end
 
-    jump @skin_changer
+    jump @skin_peds
