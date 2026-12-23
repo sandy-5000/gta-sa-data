@@ -1,0 +1,249 @@
+{$CLEO .cs}
+
+thread 'skin-selector'
+
+1@ = 0                              // Skins count
+2@ = -1                             // Selected skin index
+// 3@                               // File handle
+0AC8: 4@ = allocate_memory_size 128 // Text Buffer
+5@ = 0                              // Name length
+// 6@                               // Pointer for 4@
+// 7@                               // Character at pointer 6@
+// 8@                               // Game memory pointer
+// 9@                               // Check if assets found
+// 10@, 11@                         // 8 Bytes for string
+12@ = -1                            // Proxy for 2@
+
+
+
+
+
+
+
+
+
+:skin_selector
+    wait 100
+
+    if and
+        Player.Defined($PLAYER_CHAR)
+        0AB0:   key_pressed 9         // Tab
+        0AB0:   key_pressed 77        // M
+    then
+        2@ += 1
+        jump @block_until_key_up
+    end
+
+    if and
+        Player.Defined($PLAYER_CHAR)
+        0AB0:   key_pressed 9         // Tab
+        0AB0:   key_pressed 78        // N
+    then
+        2@ -= 1
+        jump @block_until_key_up
+    end
+
+    jump @skin_selector
+
+
+
+
+
+
+
+
+
+:change_skin
+    12@ = -1
+    jump @read_file
+    :read_file_length
+
+    if
+        1@ == -1
+    then
+        0ACA: show_text_box "Could not open CLEO\skins.txt"
+        jump @skin_selector
+    end
+
+    if
+        1@ == 0
+    then
+        0ACA: show_text_box "skins.txt is empty"
+        jump @skin_selector
+    end
+
+    if
+        002D: 2@ >= 1@
+    then
+        2@ = -1
+    end
+
+    if
+        2@ < -1
+    then
+        0085: 2@ = 1@
+        2@ += -1
+    end
+
+    if
+        2@ == -1
+    then
+        09C7: change_player $PLAYER_CHAR model_to 0
+        jump @skin_selector
+    end
+
+    0085: 12@ = 2@
+    jump @read_file
+    :after_read_file
+
+    if
+        5@ > 7
+    then
+        0ACD: show_text_highpriority "Skin name too long, max 7 letters" time 3000
+        jump @skin_selector
+    end
+
+    0A8D: 8@ = read_memory 0x8E48D0 size 4 virtual_protect 0
+    0AA8: call_function_method 0x532450 struct 8@ num_params 1 pop 0 4@ 9@
+    if
+        9@ == 0
+    then
+        0ACD: show_text_highpriority "Skin not found in IMG files" time 3000
+        jump @skin_selector
+    end
+
+    0085: 6@ = 4@
+    0A8D: 10@ = read_memory 6@ size 4 virtual_protect 0
+    6@ += 4
+    0A8D: 11@ = read_memory 6@ size 4 virtual_protect 0
+
+    jump @load_custom_model
+
+
+
+
+
+
+
+
+
+:read_file
+    1@ = 0
+
+    if
+        0A9A: 3@ = openfile "CLEO\skins.txt" mode 0x72
+    then
+
+        while 0AD7: read_string_from_file 3@ to 4@ size 128
+
+            jump @read_line
+            :read_line_complete
+
+            if
+                5@ > 0
+            then
+                if
+                    003B: 1@ == 12@
+                then
+                    break
+                end
+
+                1@ += 1
+            end
+        end
+
+        0A9B: closefile 3@
+    else
+        1@ = -1
+    end
+
+    if
+        12@ < 0
+    then
+        jump @read_file_length
+    end
+
+    jump @after_read_file
+
+
+
+
+
+
+
+
+
+:read_line
+    5@ = 0
+    0085: 6@ = 4@
+
+    :read_char
+
+    0A8D: 7@ = read_memory 6@ size 1 virtual_protect 0
+
+    if
+        7@ == 0
+    then
+        jump @read_line_complete
+    end
+
+    if
+        7@ < 33
+    then
+        0A8C: write_memory 6@ size 1 value 0 virtual_protect 0
+        jump @read_line_complete
+    end
+
+    6@ += 1
+    5@ += 1
+
+    jump @read_char
+
+
+
+
+
+
+
+
+:load_custom_model
+    // Always keep the model name of max 7 chars or else game crashes
+
+    023C: load_special_actor 10@s as 1
+    038B: load_requested_models
+
+    :wait_model
+    wait 0
+
+    if
+        823D: not special_actor 1 loaded
+    then
+        jump @wait_model
+    end
+
+    09C7: change_player $PLAYER_CHAR model_to 290
+
+    0296: unload_special_actor 1
+
+    jump @skin_selector
+
+
+
+
+
+
+
+
+
+:block_until_key_up
+
+    wait 100
+
+    if or
+        0AB0:   key_pressed 77 // M
+        0AB0:   key_pressed 78 // N
+    then
+        jump @block_until_key_up
+    end
+
+    jump @change_skin
