@@ -2,8 +2,7 @@
 
 thread 'speed-menu'
 
-1@ = 0   // menu selected
-2@ = 0   // option selected
+1@ = 0   // option selected
 
 5@ = 1.0 // normal run
 6@ = 1.0 // sprint run
@@ -85,24 +84,8 @@ thread 'speed-menu'
     if
         0ADC: test_cheat "prun"
     then
-        1@ = 0
         jump @open_menu
     end
-
-    if
-        0ADC: test_cheat "pfrun"
-    then
-        1@ = 1
-        jump @open_menu
-    end
-
-    if
-        0ADC: test_cheat "phrun"
-    then
-        1@ = 2
-        jump @open_menu
-    end
-
 
     jump @animation_loop
 
@@ -119,144 +102,35 @@ thread 'speed-menu'
     Player.CanMove($PLAYER_CHAR) = False
     01B9: set_actor $PLAYER_ACTOR armed_weapon_to 0
 
-    jump @menu
+    0ADF: add_dynamic_GXT_entry "tmh" text "Speed Menu"
+    0ADF: add_dynamic_GXT_entry "tm1" text "Run Speed  x1.0"
+    0ADF: add_dynamic_GXT_entry "tm2" text "Run Speed  x1.5"
+    0ADF: add_dynamic_GXT_entry "tm3" text "Run Speed  x2.0"
+    0ADF: add_dynamic_GXT_entry "tm4" text "Sprint Speed  x1.0"
+    0ADF: add_dynamic_GXT_entry "tm5" text "Sprint Speed  x3.0"
+    0ADF: add_dynamic_GXT_entry "tm6" text "Sprint Speed  x9.0"
+    0ADF: add_dynamic_GXT_entry "tm7" text "Heavy Run  x1.0"
+    0ADF: add_dynamic_GXT_entry "tm8" text "Heavy Run  x2.0"
+    0ADF: add_dynamic_GXT_entry "tm9" text "Heavy Run  x3.0"
 
+    03F0: enable_text_draw 1
+    08D4: 10@ = create_panel_with_title 'FEP_STA' position 30.0 30.0 width 200.0 columns 1 interactive 1 background 1 alignment 1
+    08DB: set_panel 10@ column 0 header 'tmh' data 'tm1' 'tm2' 'tm3' 'tm4' 'tm5' 'tm6' 'tm7' 'tm8' 'tm9' 'DUMMY' 'DUMMY' 'DUMMY'
+    090E: set_panel 10@ active_row 1@
 
+    :in_menu
 
+    wait 50
 
-
-
-
-
-
-:menu
-    wait 0
-
-    // === DISPLAY ===
-    if
-        1@ == 0
-    then
-        if
-            2@ == 0
-        then
-            0AD1: show_formatted_text_highpriority "~w~RUNNING SPEED~n~ ~g~1. Normal~n~ ~y~2. Fast~n~ ~y~3. Faster" time 1000
-        end
-
-        if
-            2@ == 1
-        then
-            0AD1: show_formatted_text_highpriority "~w~RUNNING SPEED~n~ ~y~1. Normal~n~ ~g~2. Fast~n~ ~y~3. Faster" time 1000
-        end
-
-        if
-            2@ == 2
-        then
-            0AD1: show_formatted_text_highpriority "~w~RUNNING SPEED~n~ ~y~1. Normal~n~ ~y~2. Fast~n~ ~g~3. Faster" time 1000
-        end
-    end
+    08D7: 1@ = panel 10@ active_row
 
     if
-        1@ == 1
-    then
-        if
-            2@ == 0
-        then
-            0AD1: show_formatted_text_highpriority "~w~SPRINTING SPEED~n~ ~g~1. Normal~n~ ~y~2. Fast~n~ ~y~3. Faster" time 1000
-        end
-
-        if
-            2@ == 1
-        then
-            0AD1: show_formatted_text_highpriority "~w~SPRINTING SPEED~n~ ~y~1. Normal~n~ ~g~2. Fast~n~ ~y~3. Faster" time 1000
-        end
-
-        if
-            2@ == 2
-        then
-            0AD1: show_formatted_text_highpriority "~w~SPRINTING SPEED~n~ ~y~1. Normal~n~ ~y~2. Fast~n~ ~g~3. Faster" time 1000
-        end
-    end
-
-    if
-        1@ == 2
-    then
-        if
-            2@ == 0
-        then
-            0AD1: show_formatted_text_highpriority "~w~HEAVY RUN SPEED~n~ ~g~1. Normal~n~ ~y~2. Fast~n~ ~y~3. Faster" time 1000
-        end
-
-        if
-            2@ == 1
-        then
-            0AD1: show_formatted_text_highpriority "~w~HEAVY RUN SPEED~n~ ~y~1. Normal~n~ ~g~2. Fast~n~ ~y~3. Faster" time 1000
-        end
-
-        if
-            2@ == 2
-        then
-            0AD1: show_formatted_text_highpriority "~w~HEAVY RUN SPEED~n~ ~y~1. Normal~n~ ~y~2. Fast~n~ ~g~3. Faster" time 1000
-        end
-    end
-    // === DISPLAY === *
-
-
-    if
-        0AB0: key_pressed 38 // up arrow key
-    then
-        2@ -= 1
-
-        if
-            2@ < 0
-        then
-            2@ = 2
-        end
-
-        jump @wait_navigation
-    end
-
-    if
-        0AB0: key_pressed 40 // down arrow key
-    then
-        2@ += 1
-
-        if
-            2@ > 2
-        then
-            2@ = 0
-        end
-
-        jump @wait_navigation
-    end
-
-    if
-        0AB0: key_pressed 16 // sprint
+        0AB0:   key_pressed 16 // Shift
     then
         jump @close_menu
     end
 
-    jump @menu
-
-
-
-
-
-
-
-
-
-:wait_navigation
-
-    wait 100
-
-    if or
-        0AB0: key_pressed 38 // Up
-        0AB0: key_pressed 40 // Down
-    then
-        jump @wait_navigation
-    end
-
-    jump @menu
+    jump @in_menu
 
 
 
@@ -270,75 +144,74 @@ thread 'speed-menu'
     Player.CanMove($PLAYER_CHAR) = True
 
     if
-        2@ == 0
+        1@ == 0
     then
-        if
-            1@ == 0
-        then
         5@ = 1.0
-        end
-
-        if
-            1@ == 1
-        then
-        6@ = 1.0
-        end
-
-        if
-            1@ == 2
-        then
-        7@ = 1.0
-        end
-
-        0ACA: show_text_box "SPEED NORMAL!"
     end
 
     if
-        2@ == 1
+        1@ == 1
     then
-        if
-            1@ == 0
-        then
         5@ = 1.5
-        end
-
-        if
-            1@ == 1
-        then
-        6@ = 3.0
-        end
-
-        if
-            1@ == 2
-        then
-        7@ = 2.0
-        end
-
-        0ACA: show_text_box "SPEED FAST!"
     end
 
     if
-        2@ == 2
+        1@ == 2
     then
-        if
-            1@ == 0
-        then
         5@ = 2.0
-        end
-
-        if
-            1@ == 1
-        then
-        6@ = 10.0
-        end
-
-        if
-            1@ == 2
-        then
-        7@ = 3.0
-        end
-
-        0ACA: show_text_box "SPEED FASTER!"
     end
+
+    if
+        1@ == 3
+    then
+        6@ = 1.0
+    end
+
+    if
+        1@ == 4
+    then
+        6@ = 3.0
+    end
+
+    if
+        1@ == 5
+    then
+        6@ = 9.0
+    end
+
+    if
+        1@ == 6
+    then
+        7@ = 1.0
+    end
+
+    if
+        1@ == 7
+    then
+        7@ = 2.0
+    end
+
+    if
+        1@ == 8
+    then
+        7@ = 3.0
+    end
+
+    0ACA: show_text_box 'SPEED APPLIED'
+
+    08DA: delete_menu 10@
+
+    0AE0: remove_dynamic_GXT_entry "tmh"
+    0AE0: remove_dynamic_GXT_entry "tm1"
+    0AE0: remove_dynamic_GXT_entry "tm2"
+    0AE0: remove_dynamic_GXT_entry "tm3"
+    0AE0: remove_dynamic_GXT_entry "tm4"
+    0AE0: remove_dynamic_GXT_entry "tm5"
+    0AE0: remove_dynamic_GXT_entry "tm6"
+    0AE0: remove_dynamic_GXT_entry "tm7"
+    0AE0: remove_dynamic_GXT_entry "tm8"
+    0AE0: remove_dynamic_GXT_entry "tm9"
+
+    03F0: enable_text_draw 0
 
     jump @animation_loop
