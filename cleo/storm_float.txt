@@ -59,6 +59,10 @@ thread 'storm-float'
     22@ = 0                         // only left or right flag
     23@ = 0.0                       // previous angle
 
+    24@ = 0                         // Particle handle
+    25@ = 0                         // Effect active flag
+    26@ = 0                         // Start time
+
     $STORM_STATE = 2
 
     083E: set_actor $PLAYER_ACTOR rotation 0.0 0.0 7@ while_in_air
@@ -306,6 +310,49 @@ thread 'storm-float'
     006B: 3@ *= 1@
 
     083C: set_actor $PLAYER_ACTOR velocity_in_direction_XYZ  2@ 3@ 4@
+
+    if
+        0AB0:   key_pressed 17 // Ctrl
+    then
+        if
+            25@ == 0
+        then
+            Actor.StorePos($PLAYER_ACTOR, 18@, 19@, 20@)
+
+            02F7: 28@ = cosine 10@
+            02F6: 29@ = sine 10@
+
+            28@ *= 10.0
+            29@ *= 10.0
+
+            005B: 18@ += 28@
+            005B: 19@ += 29@
+            20@ -= 3.0
+
+            0948: create_explosion_at 18@ 19@ 20@ type 7 camera_shake 0.0
+
+            0669: 24@ = attach_particle "ELEC" to_actor $PLAYER_ACTOR with_offset 0.0 0.0 0.0 type 1
+            064C: make_particle 24@ visible
+
+            25@ = 1
+            0A8D: 26@ = read_memory 0xB7CB84 size 4 virtual_protect 0
+        end
+    end
+
+    if
+        25@ == 1
+    then
+        0A8D: 27@ = read_memory 0xB7CB84 size 4 virtual_protect 0
+        0062: 27@ -= 26@
+
+        if
+            27@ >= 500
+        then
+            064E: stop_particle 24@
+            24@ = 0
+            25@ = 0
+        end
+    end
 
     6@ = 0.0
 
