@@ -1,8 +1,8 @@
 {$CLEO .cs}
 
-thread 'fly-v1'
+thread 'storm-fly'
 
-:fly
+:storm_fly
 
     wait 100
     Actor.SetImmunities($PLAYER_ACTOR, 1, 1, 1, 1, 1)
@@ -10,9 +10,9 @@ thread 'fly-v1'
     if and
         0AB0:   key_pressed 82 // R
         0AB0:   key_pressed 32 // Space
-    else_jump @fly
+    else_jump @storm_fly
 
-    0ACA: show_text_box 'FLY ACTIVATED'
+    0ACA: show_text_box 'STORM FLY'
     wait 100
 
     jump @init
@@ -265,7 +265,7 @@ thread 'fly-v1'
     Actor.Angle($PLAYER_ACTOR) = 7@
 
     wait 100
-    0ACA: show_text_box 'FLY DEACTIVATED'
+    0ACA: show_text_box 'LANDING'
     04ED: load_animation "FLY"
     0812: AS_actor $PLAYER_ACTOR perform_animation "FLY_SKYDIVE" IFP "FLY" framedelta 1.0 loopA 1 lockX 0 lockY 0 lockF 1 time -1
     0687: clear_actor $PLAYER_ACTOR task
@@ -284,7 +284,7 @@ thread 'fly-v1'
 
     0687: clear_actor $PLAYER_ACTOR task
 
-    jump @fly
+    jump @storm_fly
 
 
 

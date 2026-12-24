@@ -1,6 +1,6 @@
 {$CLEO .cs}
 
-thread 'fly-v2'
+thread 'fly'
 
 :fly
 
