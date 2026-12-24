@@ -6,10 +6,18 @@ thread 'misc-cheats'
 wait 100
 
 if
-    0ADC: test_cheat "ain"
+    0ADC: test_cheat "rain"
 then
     01B6: set_weather 8
     0ACA: show_text_box 'Rainy'
+    wait 1000
+end
+
+if
+    0ADC: test_cheat "sunny"
+then
+    01B6: set_weather 1
+    0ACA: show_text_box 'Sunny'
     wait 1000
 end
 
