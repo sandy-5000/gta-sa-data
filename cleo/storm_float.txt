@@ -59,6 +59,8 @@ thread 'storm-float'
     22@ = 0                         // only left or right flag
     23@ = 0.0                       // previous angle
 
+    $STORM_STATE = 2
+
     083E: set_actor $PLAYER_ACTOR rotation 0.0 0.0 7@ while_in_air
     0687: clear_actor $PLAYER_ACTOR task
 
@@ -75,8 +77,9 @@ thread 'storm-float'
 :loop
     wait 0
 
-    if
+    if or
         0AB0:   key_pressed 49 // num row 1
+        not $STORM_STATE == 2
     then
         0687: clear_actor $PLAYER_ACTOR task
         Actor.Angle($PLAYER_ACTOR) = 7@
@@ -103,10 +106,6 @@ thread 'storm-float'
     if or
         0AB0:   key_pressed 38 // up arrow
         0AB0:   key_pressed 87 // W
-        0AB0:   key_pressed 37 // left arrow
-        0AB0:   key_pressed 65 // A
-        0AB0:   key_pressed 39 // right arrow
-        0AB0:   key_pressed 68 // D
     then
         if
             1@ < 50.0
@@ -166,14 +165,28 @@ thread 'storm-float'
             0AB0:   key_pressed 37 // left arrow
             0AB0:   key_pressed 65 // A
         then
-            005B: 7@ += 8@
+            if or
+                0AB0:   key_pressed 38 // up arrow
+                0AB0:   key_pressed 87 // W
+            then
+                005B: 7@ += 8@
+            else
+                0063: 7@ -= 8@
+            end
         end
 
         if or
             0AB0:   key_pressed 39 // right arrow
             0AB0:   key_pressed 68 // D
         then
-            0063: 7@ -= 8@
+            if or
+                0AB0:   key_pressed 38 // up arrow
+                0AB0:   key_pressed 87 // W
+            then
+                0063: 7@ -= 8@
+            else
+                005B: 7@ += 8@
+            end
         end
 
     else
@@ -187,6 +200,7 @@ thread 'storm-float'
         then
             005B: 7@ += 8@
             005B: 7@ += 8@
+            1@ = 50.0
         end
 
         if or
@@ -195,6 +209,7 @@ thread 'storm-float'
         then
             0063: 7@ -= 8@
             0063: 7@ -= 8@
+            1@ = 50.0
         end
     end
 
