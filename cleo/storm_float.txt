@@ -1,0 +1,304 @@
+{$CLEO .cs}
+
+thread 'storm-float'
+
+:storm_float
+
+    wait 100
+
+    if and
+        0AB0:   key_pressed 84 // T
+        0AB0:   key_pressed 32 // Space
+    else_jump @storm_float
+
+    wait 100
+
+    jump @init
+
+
+
+
+
+
+
+
+
+:init
+
+    1@ = 0.0                        // Speed
+
+    // Will be assigned relative speeds after calculation
+    2@ = 0.0                        // Speed X
+    3@ = 0.0                        // Speed Y
+    4@ = 0.0                        // Speed Z
+
+    5@ = 0.0                        // X pitch (up/down)
+    6@ = 0.0                        // y roll  (tilt/barrel)
+    7@ = Actor.Angle($PLAYER_ACTOR) // Z yam   (left/right)
+    8@ = 45.0                       // delta(roll/pitch) - Omega
+    9@ = 40.0                       // tile angle
+
+    10@ = 90.0                      // Angle adjustment btw yam and speed
+
+    11@ = 5.0                      // Increase Speed delta
+    12@ = 2.0                      // Reduce Speed delta
+
+    // Temp variable for reading the current direction
+    13@ = 0.0                       // X pitch
+    14@ = 0.0                       // Y roll
+    15@ = 0.0                       // Z yam
+    16@ = 0.0                       // X pitch (proxy for 5@)
+
+    17@ = 0.0                       // Distance from Ground
+
+    18@ = 0.0                       // Position Coord X
+    19@ = 0.0                       // Position Coord Y
+    20@ = 0.0                       // Position Coord Z
+    21@ = 0.0                       // Ground height at that coords
+
+    22@ = 0                         // only left or right flag
+    23@ = 0.0                       // previous angle
+
+    083E: set_actor $PLAYER_ACTOR rotation 0.0 0.0 7@ while_in_air
+    0687: clear_actor $PLAYER_ACTOR task
+
+    jump @loop
+
+
+
+
+
+
+
+
+
+:loop
+    wait 0
+
+    if
+        0AB0:   key_pressed 49 // num row 1
+    then
+        0687: clear_actor $PLAYER_ACTOR task
+        Actor.Angle($PLAYER_ACTOR) = 7@
+
+        :wait_for_ground
+
+        wait 100
+
+        0819: 17@ = actor $PLAYER_ACTOR distance_from_ground
+        if and
+            17@ > 1.25
+            84AD: not actor $PLAYER_ACTOR in_water
+        then
+            jump @wait_for_ground
+        end
+
+        0687: clear_actor $PLAYER_ACTOR task
+
+        jump @storm_float
+    end
+
+    01B9: set_actor $PLAYER_ACTOR armed_weapon_to 0
+
+    if or
+        0AB0:   key_pressed 38 // up arrow
+        0AB0:   key_pressed 87 // W
+        0AB0:   key_pressed 37 // left arrow
+        0AB0:   key_pressed 65 // A
+        0AB0:   key_pressed 39 // right arrow
+        0AB0:   key_pressed 68 // D
+    then
+        if
+            1@ < 50.0
+        then
+            005B: 1@ += 11@
+        else
+            1@ = 50.0
+        end
+        jump @calculations
+    end
+
+    if or
+        0AB0:   key_pressed 40 // down arrow
+        0AB0:   key_pressed 83 // S
+    then
+        if
+            1@ > -25.0
+        then
+            0063: 1@ -= 11@
+        else
+            1@ = -25.0
+        end
+        jump @calculations
+    end
+
+    if
+        1@ > 2.0
+    then
+        0063: 1@ -= 12@
+    else
+        if
+            1@ < -2.0
+        then
+            005B: 1@ += 12@
+        else
+            1@ = 0.0
+        end
+    end
+
+    :calculations
+
+    if or
+        0AB0:   key_pressed 38 // up arrow
+        0AB0:   key_pressed 87 // W
+        0AB0:   key_pressed 40 // down arrow
+        0AB0:   key_pressed 83 // S
+    then
+        068D: get_camera_position_to 13@ 14@ 15@
+        068E: get_camera_target_point_to 16@ 6@ 7@
+        0063: 16@ -= 13@
+        0063: 6@ -= 14@
+        0604: get_Z_angle_for_point 16@ 6@ store_to 7@
+
+        0087: 23@ = 7@
+
+        if or
+            0AB0:   key_pressed 37 // left arrow
+            0AB0:   key_pressed 65 // A
+        then
+            005B: 7@ += 8@
+        end
+
+        if or
+            0AB0:   key_pressed 39 // right arrow
+            0AB0:   key_pressed 68 // D
+        then
+            0063: 7@ -= 8@
+        end
+
+    else
+
+        22@ = 1
+        0087: 7@ = 23@
+
+        if or
+            0AB0:   key_pressed 37 // left arrow
+            0AB0:   key_pressed 65 // A
+        then
+            005B: 7@ += 8@
+            005B: 7@ += 8@
+        end
+
+        if or
+            0AB0:   key_pressed 39 // right arrow
+            0AB0:   key_pressed 68 // D
+        then
+            0063: 7@ -= 8@
+            0063: 7@ -= 8@
+        end
+    end
+
+    Actor.StorePos($PLAYER_ACTOR, 18@, 19@, 20@)
+    02CE: 21@ = ground_z_at 18@ 19@ 20@
+
+    if
+        21@ > -1000.0
+    then
+        21@ -= 3.0
+        0087: 4@ = 21@
+        0063: 4@ -= 20@
+        4@ *= 0.15
+        005B: 20@ += 4@
+    end
+
+    0819: 17@ = actor $PLAYER_ACTOR distance_from_ground
+
+    if
+        0AB0:   key_pressed 16 // Shift
+    then
+        4@ = 50.0
+    else
+
+        if
+            17@ < 1.25
+        then
+            Actor.PutAt($PLAYER_ACTOR, 18@, 19@, 20@)
+        else
+            if
+                17@ < 1.5
+            then
+                4@ = 10.0
+            else
+                if
+                    17@ < 3.0
+                then
+                    4@ = 2.0
+                else
+                    if
+                        17@ < 5.0
+                    then
+                        4@ = 0.0
+                    else
+                        4@ = -5.0
+                    end
+                end
+            end
+        end
+
+    end
+
+    if
+        1@ == 0.0
+    then
+        if
+            not Actor.Animation($PLAYER_ACTOR) == "ST_FLOATIDLE"
+        then
+            04ED: load_animation "STORM"
+            0812: AS_actor $PLAYER_ACTOR perform_animation "ST_FLOATIDLE" IFP "STORM" framedelta 1.0 loopA 1 lockX 0 lockY 0 lockF 1 time -1
+        end
+    end
+
+    if
+        1@ > 0.0
+    then
+        if
+            not Actor.Animation($PLAYER_ACTOR) == "ST_FLOATF"
+        then
+            04ED: load_animation "STORM"
+            0812: AS_actor $PLAYER_ACTOR perform_animation "ST_FLOATF" IFP "STORM" framedelta 1.0 loopA 1 lockX 0 lockY 0 lockF 1 time -1
+        end
+    end
+
+    if
+        1@ < 0.0
+    then
+        if
+            not Actor.Animation($PLAYER_ACTOR) == "ST_FLOATB"
+        then
+            04ED: load_animation "STORM"
+            0812: AS_actor $PLAYER_ACTOR perform_animation "ST_FLOATB" IFP "STORM" framedelta 1.0 loopA 1 lockX 0 lockY 0 lockF 1 time -1
+        end
+    end
+
+    10@ = 90.0
+    005B: 10@ += 7@
+
+    083E: set_actor $PLAYER_ACTOR rotation 5@ 6@ 7@ while_in_air
+
+    02F7: 2@ = cosine 10@
+    02F6: 3@ = sine 10@
+    006B: 2@ *= 1@
+    006B: 3@ *= 1@
+
+    083C: set_actor $PLAYER_ACTOR velocity_in_direction_XYZ  2@ 3@ 4@
+
+    6@ = 0.0
+
+    if
+        22@ == 1
+    then
+        0087: 7@ = 23@
+        22@ = 0
+    end
+
+    jump @loop
