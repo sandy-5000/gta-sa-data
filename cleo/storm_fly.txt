@@ -78,7 +78,7 @@ thread 'storm-fly'
     wait 0
 
     if or
-        0AB0:   key_pressed 71 // G
+        0AB0:   key_pressed 52 // num row 4
         not $STORM_STATE == 1
     then
         jump @land

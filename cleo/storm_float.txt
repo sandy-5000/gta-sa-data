@@ -82,7 +82,7 @@ thread 'storm-float'
     wait 0
 
     if or
-        0AB0:   key_pressed 49 // num row 1
+        0AB0:   key_pressed 52 // num row 4
         not $STORM_STATE == 2
     then
         0687: clear_actor $PLAYER_ACTOR task
